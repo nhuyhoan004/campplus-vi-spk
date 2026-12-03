@@ -1,0 +1,13 @@
+# Dữ liệu giọng nói, checkpoint và kết quả train không đưa lên git
+data/*
+!data/.gitkeep
+pretrained/*
+!pretrained/.gitkeep
+exp/*
+!exp/.gitkeep
+
+__pycache__/
+*.pyc
+.venv/
+.env
+*.log

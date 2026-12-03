@@ -1,0 +1,40 @@
+# Mẫu cấu hình fine-tune CAM++ cho speaker embedding tiếng Việt.
+# Tên khóa cần chỉnh cho khớp trainer bạn dùng (3D-Speaker hoặc WeSpeaker).
+
+data:
+  train: data/train          # wav.scp, utt2spk, spk2utt
+  val: data/val
+  test: data/test            # thêm file trials
+  sample_rate: 16000
+  num_mel_bins: 80
+  chunk_seconds: 3.0         # độ dài đoạn cắt ngẫu nhiên khi train
+
+model:
+  name: cam++
+  embedding_size: 192
+  pretrained: pretrained/campplus.ckpt
+  num_classes: null          # = số speaker trong data/train/spk2utt
+
+loss:
+  type: aam_softmax
+  margin: 0.2
+  scale: 32.0
+
+optim:
+  type: sgd
+  lr: 1.0e-4                 # thấp hơn train từ đầu vì đã có pretrained
+  weight_decay: 1.0e-4
+  warmup_epochs: 2
+  epochs: 30
+  batch_size: 128
+
+augment:
+  noise: true                # MUSAN nếu có
+  reverb: true               # RIR nếu có
+  speed_perturb: [0.9, 1.0, 1.1]
+
+eval:
+  metrics: [eer, min_dcf]
+  p_target: 0.01
+
+exp_dir: exp/campplus_vi_ft
