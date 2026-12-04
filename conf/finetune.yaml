@@ -1,40 +1,37 @@
-# Mẫu cấu hình fine-tune CAM++ cho speaker embedding tiếng Việt.
-# Tên khóa cần chỉnh cho khớp trainer bạn dùng (3D-Speaker hoặc WeSpeaker).
+# Cấu hình fine-tune CAM++ (3D-Speaker) cho speaker embedding tiếng Việt, đọc bởi scripts/train.py.
+# Mọi khóa đều ghi đè được bằng tham số dòng lệnh: --set optim.lr=0.01 --set data.batch_size=64
 
 data:
-  train: data/train          # wav.scp, utt2spk, spk2utt
-  val: data/val
-  test: data/test            # thêm file trials
-  sample_rate: 16000
-  num_mel_bins: 80
+  train: data/train          # wav.scp, utt2spk, spk2utt (scripts/prepare_data.py)
+  val: data/val              # + trials (scripts/make_trials.py), dùng để chọn checkpoint tốt nhất
   chunk_seconds: 3.0         # độ dài đoạn cắt ngẫu nhiên khi train
+  batch_size: 128
+  num_workers: 2             # Colab chỉ có 2 CPU
+  gain_db: 6.0               # tăng/giảm âm lượng ngẫu nhiên ±gain_db (0 = tắt)
 
 model:
-  name: cam++
+  speakerlab_dir: 3D-Speaker # thư mục clone https://github.com/modelscope/3D-Speaker
+  pretrained: pretrained/campplus_cn_common.bin   # iic/speech_campplus_sv_zh-cn_16k-common
   embedding_size: 192
-  pretrained: pretrained/campplus.ckpt
-  num_classes: null          # = số speaker trong data/train/spk2utt
 
-loss:
-  type: aam_softmax
+loss:                        # AAM-softmax (ArcFace)
   margin: 0.2
   scale: 32.0
+  margin_warmup_epochs: 2    # margin tăng dần từ 0 sau khi hết freeze_epochs
 
-optim:
-  type: sgd
-  lr: 1.0e-4                 # thấp hơn train từ đầu vì đã có pretrained
+optim:                       # SGD, lr giảm theo cosine
+  epochs: 20
+  freeze_epochs: 1           # epoch đầu chỉ train lớp phân loại, giữ nguyên backbone pretrained
+  lr: 0.005                  # backbone
+  head_lr: 0.05              # lớp phân loại (khởi tạo ngẫu nhiên nên cần lr lớn hơn)
+  min_lr_ratio: 0.01
+  momentum: 0.9
   weight_decay: 1.0e-4
-  warmup_epochs: 2
-  epochs: 30
-  batch_size: 128
-
-augment:
-  noise: true                # MUSAN nếu có
-  reverb: true               # RIR nếu có
-  speed_perturb: [0.9, 1.0, 1.1]
+  amp: true                  # float16 trên GPU (T4)
 
 eval:
-  metrics: [eer, min_dcf]
+  val_max_seconds: 10.0      # cắt câu val dài hơn khi tính EER mỗi epoch
   p_target: 0.01
 
-exp_dir: exp/campplus_vi_ft
+exp_dir: exp/campplus_vi_ft  # last.pt (để chạy tiếp), best.pt, best_campplus.bin, train.log
+seed: 1234

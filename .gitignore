@@ -6,8 +6,55 @@ pretrained/*
 exp/*
 !exp/.gitkeep
 
-__pycache__/
-*.pyc
-.venv/
+# Checkpoint/model lạc ra ngoài exp/ hoặc pretrained/
+*.ckpt
+*.pt
+*.pth
+*.onnx
+
+# Audio lạc ra ngoài data/
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.ogg
+
+# Bí mật và thông tin đăng nhập
 .env
+.env.*
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Notebook
+.ipynb_checkpoints/
+
+# Log, file tải dở, file tạm
 *.log
+*.part
+*.tmp
+wandb/
+runs/
+tensorboard/
+
+# Editor và hệ điều hành
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Cài đặt Claude Code riêng của máy
+.claude/settings.local.json
+
+# Clone 3D-Speaker (định nghĩa CAM++) cho train.py/evaluate.py
+3D-Speaker/

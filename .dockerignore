@@ -1,0 +1,55 @@
+# Image chỉ cần code + cấu hình. Dữ liệu, checkpoint và kết quả gắn vào lúc chạy bằng volume:
+#   docker run -v $PWD/data:/app/data -v $PWD/pretrained:/app/pretrained -v $PWD/exp:/app/exp ...
+
+# Dữ liệu giọng nói (dữ liệu cá nhân: không đưa vào image), checkpoint, kết quả train
+data/
+pretrained/
+exp/
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.ogg
+
+# Bí mật và thông tin đăng nhập
+.env
+.env.*
+*.pem
+*.key
+
+# Git và cài đặt cục bộ
+.git/
+.gitignore
+.dockerignore
+.claude/
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Notebook, log, file tạm
+.ipynb_checkpoints/
+*.log
+*.part
+*.tmp
+wandb/
+runs/
+tensorboard/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Script chỉ dùng trên máy dev (mở Colab trong trình duyệt)
+scripts/colab_browser.sh
