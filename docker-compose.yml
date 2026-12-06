@@ -1,0 +1,38 @@
+# docker compose run --rm finetune --smoke                       # kiểm tra cài đặt, GPU NVIDIA
+# docker compose run --rm finetune --hf nhuyhoan2004/vi-spk-data  # dữ liệu thật (export HF_TOKEN=... trước)
+# docker compose run --rm finetune-cpu --smoke                    # máy không có GPU NVIDIA
+# GPU cần NVIDIA Container Toolkit trên máy chủ. File trong data/ và exp/ thuộc user HOST_UID:HOST_GID
+# (mặc định 1000:1000; đặt export HOST_UID=$(id -u) HOST_GID=$(id -g) nếu khác).
+x-common: &common
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+  shm_size: 4gb            # DataLoader nhiều worker cần /dev/shm lớn hơn mặc định 64 MB
+  environment:
+    - HF_TOKEN
+  volumes:
+    - ./data:/app/data
+    - ./exp:/app/exp
+
+services:
+  finetune:
+    <<: *common
+    build: .
+    image: campplus-vi-spk
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  finetune-cpu:
+    <<: *common
+    build:
+      context: .
+      args:
+        TORCH_INDEX: https://download.pytorch.org/whl/cpu
+    image: campplus-vi-spk:cpu
+    environment:
+      - HF_TOKEN
+      - CAMPPLUS_DEVICE=cpu
+    profiles: [cpu]

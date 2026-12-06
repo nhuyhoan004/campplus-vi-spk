@@ -1,0 +1,4 @@
+spk9001-spk9001_000 spk9001-spk9001_001 target
+spk9002-spk9002_000 spk9002-spk9002_001 target
+spk9001-spk9001_000 spk9002-spk9002_001 nontarget
+spk9001-spk9001_001 spk9002-spk9002_000 nontarget

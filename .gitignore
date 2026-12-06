@@ -18,6 +18,8 @@ exp/*
 *.mp3
 *.m4a
 *.ogg
+# ...trừ ví dụ dữ liệu giả trong examples/
+!examples/data/raw/**/*.wav
 
 # Bí mật và thông tin đăng nhập
 .env

@@ -1,0 +1,94 @@
+# Chạy smoke test (dữ liệu giả, CPU) trên Linux, Windows, macOS để chắc quy trình fine-tune chạy được ở mọi nơi.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: smoke (${{ matrix.os }}, py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.10" }
+          - { os: ubuntu-latest, python: "3.12" }
+          - { os: windows-latest, python: "3.12" }
+          - { os: macos-latest, python: "3.12" }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Cài PyTorch (CPU)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            pip install torch torchaudio
+          else
+            pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          fi
+
+      - name: Cài campplus_vi
+        run: pip install -e ".[all]"
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            3D-Speaker
+            pretrained/campplus_cn_common.bin
+          key: assets-${{ hashFiles('src/campplus_vi/setup/assets.py') }}
+
+      - name: Tải 3D-Speaker và checkpoint pretrained
+        run: python -m campplus_vi.setup.assets
+
+      - name: Ví dụ dữ liệu trong examples/
+        run: python -m campplus_vi.evaluation.evaluate --data-dir examples/data/lists --checkpoint pretrained/campplus_cn_common.bin --device cpu
+
+      - name: Smoke test (dữ liệu giả, 2 epoch, ONNX)
+        run: python -m campplus_vi.pipeline --smoke --device cpu --stages setup,data,prepare,baseline,train,eval,export
+
+      - name: Chạy tiếp từ last.pt, cộng dồn gradient
+        run: python -m campplus_vi.pipeline --smoke --device cpu --stages train --epochs 3 --set optim.grad_accum=2 --set data.batch_size=8
+
+  notebooks:
+    name: notebooks khớp với code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sinh lại notebook và so sánh
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m campplus_vi.notebooks.build_finetune
+          python -m campplus_vi.notebooks.build_demo
+          python -m campplus_vi.notebooks.build_usage
+          git diff --exit-code notebooks/ || { echo "::error::notebooks/ cũ: chạy lại các builder trong campplus_vi.notebooks"; exit 1; }
+
+  docker:
+    name: docker build (CPU)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t campplus-vi-spk:cpu --build-arg TORCH_INDEX=https://download.pytorch.org/whl/cpu .
+      - name: Smoke test trong container
+        run: |
+          mkdir -p exp && chmod 777 exp
+          docker run --rm --shm-size 2g -e CAMPPLUS_DEVICE=cpu -v "$PWD/exp:/app/exp" campplus-vi-spk:cpu --smoke

@@ -1,0 +1,14 @@
+# Môi trường conda / mamba (Linux, macOS, Windows):
+#   conda env create -f environment.yml && conda activate campplus-vi
+#   python -m campplus_vi.setup.assets
+# PyTorch cài từ pip: Linux kèm CUDA, macOS dùng MPS/CPU, Windows bản CPU (muốn CUDA trên Windows thì
+# cài lại torch theo hướng dẫn ở https://pytorch.org/get-started/locally/).
+name: campplus-vi
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - ffmpeg          # cho scripts/resample.sh
+  - pip:
+      - -e .[all]

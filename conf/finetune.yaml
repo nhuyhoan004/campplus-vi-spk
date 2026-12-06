@@ -6,13 +6,14 @@ data:
   val: data/val              # + trials (scripts/make_trials.py), dùng để chọn checkpoint tốt nhất
   chunk_seconds: 3.0         # độ dài đoạn cắt ngẫu nhiên khi train
   batch_size: 128
-  num_workers: 2             # Colab chỉ có 2 CPU
+  num_workers: auto          # số tiến trình đọc audio; auto = số CPU - 1 (tối đa 8), 0 = đọc trong tiến trình chính
   gain_db: 6.0               # tăng/giảm âm lượng ngẫu nhiên ±gain_db (0 = tắt)
 
 model:
-  speakerlab_dir: 3D-Speaker # thư mục clone https://github.com/modelscope/3D-Speaker
+  speakerlab_dir: 3D-Speaker # https://github.com/modelscope/3D-Speaker (python scripts/setup_assets.py); cũng đọc biến SPEAKERLAB_DIR
   pretrained: pretrained/campplus_cn_common.bin   # iic/speech_campplus_sv_zh-cn_16k-common
   embedding_size: 192
+  memory_efficient: false    # true: gradient checkpointing, chậm hơn nhưng tốn ít VRAM (GPU 4–6 GB)
 
 loss:                        # AAM-softmax (ArcFace)
   margin: 0.2
@@ -27,11 +28,13 @@ optim:                       # SGD, lr giảm theo cosine
   min_lr_ratio: 0.01
   momentum: 0.9
   weight_decay: 1.0e-4
-  amp: true                  # float16 trên GPU (T4)
+  amp: true                  # chỉ trên CUDA: true/fp16 = float16, bf16 = bfloat16 (A100, L4, RTX 30xx+), false = tắt
+  grad_accum: 1              # cộng dồn gradient qua N batch: batch hiệu dụng = batch_size x grad_accum
 
 eval:
   val_max_seconds: 10.0      # cắt câu val dài hơn khi tính EER mỗi epoch
   p_target: 0.01
 
 exp_dir: exp/campplus_vi_ft  # last.pt (để chạy tiếp), best.pt, best_campplus.bin, train.log
+device: auto                # auto (CUDA -> Apple MPS -> CPU) | cuda | cuda:1 | mps | cpu; cũng đọc biến CAMPPLUS_DEVICE
 seed: 1234

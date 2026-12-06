@@ -1,5 +1,5 @@
-# Image chỉ cần code + cấu hình. Dữ liệu, checkpoint và kết quả gắn vào lúc chạy bằng volume:
-#   docker run -v $PWD/data:/app/data -v $PWD/pretrained:/app/pretrained -v $PWD/exp:/app/exp ...
+# Image chỉ cần code + cấu hình; 3D-Speaker và checkpoint pretrained được tải lúc build.
+# Dữ liệu và kết quả gắn vào lúc chạy bằng volume: -v $PWD/data:/app/data -v $PWD/exp:/app/exp
 
 # Dữ liệu giọng nói (dữ liệu cá nhân: không đưa vào image), checkpoint, kết quả train
 data/
@@ -10,6 +10,7 @@ exp/
 *.pth
 *.onnx
 *.wav
+!examples/data/raw/**/*.wav
 *.flac
 *.mp3
 *.m4a
@@ -28,6 +29,9 @@ exp/
 .claude/
 .vscode/
 .idea/
+
+# Clone 3D-Speaker cục bộ (image tự tải bản đã cố định)
+3D-Speaker/
 
 # Python
 __pycache__/
