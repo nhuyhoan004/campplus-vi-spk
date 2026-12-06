@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this model or code, please cite it as below, together with the CAM++ paper."
+title: "campplus-vi-spk: CAM++ fine-tuned for Vietnamese speaker embeddings"
+type: software
+authors:
+  - alias: nhuyhoan004
+repository-code: "https://github.com/nhuyhoan004/campplus-vi-spk"
+url: "https://huggingface.co/nhuyhoan2004/campplus-vi-spk"
+license: Apache-2.0
+date-released: 2026-12-05
+keywords:
+  - speaker-verification
+  - speaker-embedding
+  - speaker-diarization
+  - vietnamese
+  - campplus
+  - onnx
+references:
+  - type: article
+    title: "CAM++: A Fast and Efficient Network for Speaker Verification Using Context-Aware Masking"
+    authors:
+      - family-names: Wang
+        given-names: Hui
+      - family-names: Zheng
+        given-names: Siqi
+      - family-names: Chen
+        given-names: Yafeng
+      - family-names: Cheng
+        given-names: Luyao
+      - family-names: Chen
+        given-names: Qian
+    journal: "Interspeech"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.00332"
