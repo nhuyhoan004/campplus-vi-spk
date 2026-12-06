@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sinh notebooks/colab_finetune.ipynb: notebook Colab chạy trọn quy trình, nhúng code của repo bằng %%writefile.
 
-Repo private nên notebook không clone repo; sửa code trong scripts/ hoặc conf/ rồi chạy lại script này.
+Notebook không clone repo mà nhúng sẵn code, để chỉ một file .ipynb là chạy được; sửa code trong scripts/ hoặc conf/ rồi chạy lại script này.
 
     python scripts/build_colab_notebook.py
 """
