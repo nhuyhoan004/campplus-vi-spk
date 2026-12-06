@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "campplus-vi-spk"
+version = "0.2.0"
+description = "CAM++ fine-tuned for Vietnamese speaker embeddings: verification, identification, diarization"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.24",
+    "torch>=2.3",
+    "torchaudio>=2.3",
+    "soundfile>=0.12",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Benchmark công khai và ONNX (campplus_vi.benchmarks, campplus_vi.export)
+bench = ["onnx>=1.15", "onnxruntime>=1.17", "kaldi-native-fbank>=1.20", "pyarrow>=14.0"]
+# Tải dataset private và đóng gói lên Hugging Face (campplus_vi.data.fetch --hf, campplus_vi.hub)
+hub = ["huggingface_hub>=0.22", "datasets>=2.18"]
+all = ["campplus-vi-spk[bench,hub]"]
+
+[project.urls]
+Homepage = "https://huggingface.co/nhuyhoan2004/campplus-vi-spk"
+Repository = "https://github.com/nhuyhoan004/campplus-vi-spk"
+
+[project.scripts]
+campplus-setup = "campplus_vi.setup.assets:main"
+campplus-pipeline = "campplus_vi.pipeline:main"
+campplus-fetch-data = "campplus_vi.data.fetch:main"
+campplus-toy-data = "campplus_vi.data.toy:main"
+campplus-prepare = "campplus_vi.data.prepare:main"
+campplus-trials = "campplus_vi.data.trials:main"
+campplus-train = "campplus_vi.training.train:main"
+campplus-eval = "campplus_vi.evaluation.evaluate:main"
+campplus-export-onnx = "campplus_vi.export.export_onnx:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
